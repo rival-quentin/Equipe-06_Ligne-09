@@ -71,7 +71,8 @@ async function getLignesArret(nomStation) {
   }
 
   // Ordre d'affichage : métro, RER, train, tram ; puis par numéro
-  const rangMode = (m) => (m.includes("metro") ? 0 : m.includes("rer") ? 1 : m.includes("train") || m.includes("rail") ? 2 : 3);
+    // Dans les données IDFM, le RER s'appelle « RapidTransit » (vérifié sur Nation : RER A)
+  const rangMode = (m) => (m.includes("metro") ? 0 : m.includes("rapidtransit") || m.includes("rer") ? 1 : m.includes("train") || m.includes("rail") ? 2 : 3);
   const NOMS_MODES = ["metro", "rer", "train", "tram"];
   const correspondances = liste
     .map((l) => ({ mode: NOMS_MODES[rangMode(l.mode)], nom: l.nom, couleur: l.couleur || null, texte: l.texte || null }))
