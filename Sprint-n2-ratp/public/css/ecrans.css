@@ -4,7 +4,7 @@
 /* Fond clair pour ces deux écrans (le pied de page reste noir) */
 .ecran.ecran-clair { background: var(--clair); color: var(--texte-sombre); }
 .ecran-clair .pied { background: var(--noir); color: var(--blanc); }
-.ecran-clair .bandeau { color: var(--blanc); border-bottom: 1vmin solid #2bb5a0; }   /* texte blanc ; filet turquoise sous l'en-tête, comme la maquette */
+.ecran-clair .bandeau { color: var(--blanc); border-bottom: 1vmin solid var(--ligne-9); }   /* texte blanc ; filet jaune ligne 9 sous l'en-tête */
 
 /* ===================== Écran 3 : le plan de la ligne ===================== */
 .plan { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4vmin; padding: 4vmin 4vw; }
@@ -80,12 +80,12 @@
 .bus-liste { display: flex; flex-wrap: wrap; gap: 1vmin; }
 .bus { background: var(--bleu-nuit); color: var(--blanc); font-weight: 700; font-size: 2.8vmin; padding: 0.4vmin 1.2vmin; border-radius: 0.8vmin; }
 
-/* Les sorties, numérotées dans des ronds jaunes */
+/* Les sorties, numérotées dans des carrés jaunes, comme la signalétique du métro */
 .sorties { list-style: none; display: flex; flex-direction: column; gap: 2vmin; font-size: 3.6vmin; font-weight: 600; }
 .sorties li { display: flex; align-items: center; gap: 1.6vmin; }
 .num-sortie {
   flex: none; display: inline-flex; align-items: center; justify-content: center;
-  width: 4.6vmin; height: 4.6vmin; border-radius: 50%; background: var(--ligne-9); color: #000; font-weight: 700;
+  width: 4.6vmin; height: 4.6vmin; border-radius: 0.6vmin; background: var(--ligne-9); color: #000; font-weight: 700;
 }
 
 /* Écran plus haut que large : une seule colonne */

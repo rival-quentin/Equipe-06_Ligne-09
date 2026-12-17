@@ -52,7 +52,7 @@ h1 { flex: 1; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; paddi
 
 .passages { list-style: none; flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; }   /* align-items : les trains sont centrés en hauteur */
 .passage { display: flex; flex-direction: column; gap: 1vmin; padding: 0 2vw; }
-.passage + .passage { border-left: 0.3vmin solid rgba(255, 255, 255, 0.35); }   /* filet entre 1er et 2e métro */
+.passage + .passage { border-left: 0.315vmin solid rgba(255, 255, 255, 0.35); }   /* filet entre 1er et 2e métro (0.3 + 5 %) */
 .passage:first-child { padding-left: 0; }
 .rang { font-size: 5.7vmin; font-weight: 600; }
 .temps { color: var(--jaune); font-size: 29.7vmin; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
