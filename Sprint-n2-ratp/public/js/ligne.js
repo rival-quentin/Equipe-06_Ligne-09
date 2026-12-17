@@ -1,6 +1,6 @@
 // js/ligne.js — écran 3 : le plan de la ligne 9 autour de la station, et l'info trafic.
 // Données : /api/stations (ordre des 37 stations) et /api/trafic (perturbations PRIM).
-import { API, station, sens, $, cleNom, echapper, lireJson, t, langueAffichee, demarrer } from "./commun.js";
+import { API, station, sens, TERMINUS, $, cleNom, echapper, lireJson, t, demarrer } from "./commun.js";
 
 const AUTOUR = 3;   // on montre 3 stations avant et 3 après la station actuelle (7 en tout)
 
@@ -32,37 +32,40 @@ function rendrePlan() {
   const fin = Math.min(stations.length - 1, debut + AUTOUR * 2);
   debut = Math.max(0, fin - AUTOUR * 2);
 
-  // sens 1 = vers Pont de Sèvres (à gauche) ; sens 2 = vers Mairie de Montreuil (à droite).
-  // Les stations qui restent à desservir dans le sens du train sont en couleur de la ligne.
-  for (let i = debut; i <= fin; i++) {
+  // Comme sur la maquette, le train va toujours vers la droite, où est écrit son terminus :
+  // sens 2 (vers Mairie de Montreuil) : ordre de la ligne ; sens 1 (vers Pont de Sèvres) : ordre inversé.
+  const indices = [];
+  for (let i = debut; i <= fin; i++) indices.push(i);
+  if (sens === "1") indices.reverse();
+  const position = indices.indexOf(ici);   // place de la station actuelle dans l'affichage
+
+  $("terminus-plan").textContent = TERMINUS[sens];
+
+  indices.forEach((i, k) => {
     const li = document.createElement("li");
     li.className = "arret";
     if (i === ici) li.classList.add("ici");
-    const aVenir = sens === "2" ? i >= ici : i <= ici;
-    if (aVenir) li.classList.add("a-venir");
-    // Le trait à gauche du point : coloré si les deux stations qu'il relie sont « à venir »
-    const traitAVenir = sens === "2" ? i > ici : i <= ici;
-    if (i > debut && traitAVenir) li.classList.add("trait-a-venir");
+    // À droite de la station actuelle : les stations encore à desservir, en couleur de la ligne
+    if (k >= position) li.classList.add("a-venir");
+    // Le trait à gauche du point : coloré s'il relie deux stations « à venir »
+    if (k > position) li.classList.add("trait-a-venir");
     li.innerHTML = `
-      ${i === ici ? `<span class="etiquette-ici">${t("ici")}</span>` : ""}
+      ${i === ici ? `<span class="lecteur-seul">${t("ici")} : </span>` : ""}
       <span class="point" aria-hidden="true"></span>
       <span class="nom">${echapper(stations[i])}</span>`;
     if (i === ici) li.setAttribute("aria-current", "location");
     liste.appendChild(li);
-  }
+  });
 }
 
 // --- La bande d'info trafic ---
 function rendreTrafic() {
   const bande = $("bande-trafic");
   $("bande-titre").textContent = t("infoTrafic");
-  if (erreurTrafic || !trafic) {
-    bande.className = "bande-trafic";
-    $("bande-etat").textContent = erreurTrafic ? t("traficIndispo") : "…";
-    $("bande-etat").lang = langueAffichee;
-    return;
-  }
-  const etat = ["normal", "information", "perturbe", "interrompu"].includes(trafic.etat) ? trafic.etat : "normal";
+  const etat = trafic && ["normal", "information", "perturbe", "interrompu"].includes(trafic.etat) ? trafic.etat : "normal";
+  // Comme sur la maquette finale, rien quand le trafic est normal : la bande n'apparaît qu'en cas de problème
+  bande.hidden = erreurTrafic || !trafic || (etat !== "perturbe" && etat !== "interrompu");
+  if (bande.hidden) return;
   bande.className = "bande-trafic " + etat;
   const premier = trafic.messages[0];
   let texte = premier && (etat === "perturbe" || etat === "interrompu") ? premier.detail || premier.titre || "" : "";
@@ -84,9 +87,6 @@ async function chargerStations() {
     if (!reponse.ok || !d || !Array.isArray(d.stations) || d.stations.length === 0) throw new Error();
     stations = d.stations.filter((nom) => typeof nom === "string");
     erreurStations = false;
-    // Les noms des terminus viennent aussi des données
-    $("terminus-gauche").textContent = stations[0];
-    $("terminus-droite").textContent = stations[stations.length - 1];
   } catch {
     erreurStations = true;
   }

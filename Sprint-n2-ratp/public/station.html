@@ -9,66 +9,41 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <!-- quai.css : couleurs, en-tête et pied de page communs ; ecrans.css : les écrans 3 et 4 -->
-  <link rel="stylesheet" href="css/quai.css?v=22">
-  <link rel="stylesheet" href="css/ecrans.css?v=22">
+  <link rel="stylesheet" href="css/quai.css?v=23">
+  <link rel="stylesheet" href="css/ecrans.css?v=23">
   <link rel="icon" href="data:,">
 </head>
 <body>
-  <!-- Écran 4 : la station (correspondances, sorties, services).
-       Paramètres d'URL : ?station=Nation&sens=2 -->
-  <main class="ecran ecran-clair" aria-labelledby="direction">
+  <!-- Écran 4 : correspondances et sorties de la station, d'après la maquette finale du designer UI.
+       Paramètres d'URL : ?station=Nation -->
+  <main class="ecran ecran-station" aria-labelledby="titre-ecran">
 
-    <!-- Même en-tête que les écrans quai -->
+    <!-- En-tête blanc avec le titre de l'écran (pas de pictos ni de direction sur cette maquette) -->
     <header class="bandeau">
-      <span class="pictos" role="img" aria-label="Métro ligne 9">
-        <span class="picto-metro" aria-hidden="true">M</span>
-        <span class="picto-ligne" aria-hidden="true">9</span>
-      </span>
-      <h1>
-        <span class="petit" id="mot-direction">Direction</span>
-        <span class="terminus"><span id="direction">…</span></span>
-      </h1>
-      <time class="horloge" id="horloge">--:--</time>
+      <h1 class="titre-ecran" id="titre-ecran">Correspondances et sorties</h1>
+      <span class="lecteur-seul" id="station">…</span>
     </header>
 
     <div class="corps-station">
-      <div class="colonne-gauche">
-        <p class="station-titre" id="station">…</p>
+      <!-- Partie bleu foncé : les autres lignes de la station (métro, RER, tram, bus à moins de 250 m) -->
+      <section class="colonne-gauche" aria-labelledby="titre-correspondances">
+        <h2 class="titre-bloc" id="titre-correspondances">Correspondances</h2>
+        <div class="lignes" id="correspondances">…</div>
+      </section>
 
-        <!-- Les icônes sont dessinées en SVG (pas d'images) ; aria-hidden : les lecteurs d'écran lisent le titre -->
-        <section aria-labelledby="titre-correspondances">
-          <h2 class="titre-bloc">
-            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3M17 17H6l3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-            <span id="titre-correspondances">Correspondances</span>
-          </h2>
-          <ul class="lignes" id="correspondances"></ul>
-        </section>
-
-        <section aria-labelledby="titre-services">
-          <h2 class="titre-bloc">
-            <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.4-6-10a6 6 0 0 1 12 0c0 4.6-6 10-6 10z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="11" r="2.2" fill="currentColor"/></svg>
-            <span id="titre-services">Services à proximité</span>
-          </h2>
-          <!-- Lignes de bus de l'arrêt et stations Vélib' à moins de 400 m (temps réel) -->
-          <div class="proximite" id="proximite">…</div>
-        </section>
-      </div>
-
+      <!-- Partie bleue : les sorties, avec leur numéro officiel -->
       <section class="colonne-droite" aria-labelledby="titre-sorties">
-        <h2 class="titre-bloc">
-          <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <span id="titre-sorties">Sorties</span>
-        </h2>
+        <h2 class="titre-bloc" id="titre-sorties">Sorties</h2>
         <ol class="sorties" id="sorties"></ol>
       </section>
     </div>
 
     <footer class="pied">
       <span lang="fr">Projet étudiant HETIC, non affilié à la RATP ni à Île-de-France Mobilités</span>
-      <span id="source">Données : PRIM, Île-de-France Mobilités</span>
+      <span id="source">Démonstration · Données : PRIM, Île-de-France Mobilités</span>
     </footer>
   </main>
 
-  <script src="js/station.js?v=22" type="module"></script>
+  <script src="js/station.js?v=23" type="module"></script>
 </body>
 </html>

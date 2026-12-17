@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/quai.css?v=22">
+  <link rel="stylesheet" href="css/quai.css?v=23">
   <link rel="icon" href="data:,">
 </head>
 <body>
@@ -39,8 +39,7 @@
        Paramètres d'URL : ?station=Nation&sens=1  (1 = vers Pont de Sèvres, 2 = vers Mairie de Montreuil) -->
   <main class="ecran" aria-labelledby="direction">
 
-    <!-- Bandeau vert : métro, ligne, direction, heure -->
-    <!-- En-tête d'après la maquette du designer UI : pictos, direction, heure.
+    <!-- En-tête d'après la maquette finale du designer UI : fond blanc, pictos M et 9, terminus.
          Pas de logo RATP : c'est une marque déposée, et le projet n'est pas affilié à la RATP. -->
     <header class="bandeau">
       <span class="pictos" role="img" aria-label="Métro ligne 9">
@@ -48,10 +47,10 @@
         <span class="picto-ligne" aria-hidden="true">9</span>
       </span>
       <h1>
-        <span class="petit" id="mot-direction">Direction</span>
+        <span class="lecteur-seul" id="mot-direction">Direction</span>
         <span class="terminus"><span id="direction">…</span></span>
       </h1>
-      <time class="horloge" id="horloge">--:--</time>
+      <time class="horloge" id="horloge" hidden>--:--</time>   <!-- pas d'heure sur la maquette finale -->
     </header>
 
     <div class="corps">
@@ -65,14 +64,11 @@
         <p class="maj" id="maj"></p>
       </section>
 
-      <!-- Partie claire : info trafic de la ligne -->
+      <!-- Partie claire : « Infos pratiques » = l'état du trafic de la ligne -->
       <aside class="trafic" id="trafic" aria-labelledby="titre-trafic">
-        <!-- Pictos de la ligne, en haut du panneau -->
-        <span class="pictos pictos-trafic" role="img" aria-label="Métro ligne 9" id="pictos-trafic">
-          <span class="picto-metro" aria-hidden="true">M</span>
-          <span class="picto-ligne" aria-hidden="true">9</span>
-        </span>
-        <h2 id="titre-trafic">Info trafic</h2>
+        <h2 id="titre-trafic">Infos pratiques</h2>
+        <!-- Icône de l'état du trafic (coche, triangle ou croix), dessinée par js/quai.js -->
+        <span class="trafic-icone" id="trafic-icone" aria-hidden="true"></span>
         <p class="trafic-etat" id="trafic-etat">…</p>
         <p class="trafic-detail" id="trafic-detail"></p>
       </aside>
@@ -81,10 +77,10 @@
     <footer class="pied">
       <!-- La mention obligatoire reste en français (lang="fr" : bien prononcée par les lecteurs d'écran) -->
       <span lang="fr">Projet étudiant HETIC, non affilié à la RATP ni à Île-de-France Mobilités</span>
-      <span id="source">Données : PRIM, Île-de-France Mobilités</span>
+      <span id="source">Démonstration · Données : PRIM, Île-de-France Mobilités</span>
     </footer>
   </main>
 
-  <script src="js/quai.js?v=22" type="module"></script>
+  <script src="js/quai.js?v=23" type="module"></script>
 </body>
 </html>

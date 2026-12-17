@@ -34,10 +34,10 @@ export async function lireJson(reponse) {
 const TEXTES_COMMUNS = {
   fr: { direction: "Direction", infoTrafic: "Info trafic", normal: "Trafic normal", information: "Trafic normal",
         perturbe: "Trafic perturbé", interrompu: "Trafic interrompu", traficIndispo: "Info trafic indisponible",
-        source: "Données : PRIM, Île-de-France Mobilités" },
+        source: "Démonstration · Données : PRIM, Île-de-France Mobilités" },
   en: { direction: "Towards", infoTrafic: "Service status", normal: "Good service", information: "Good service",
         perturbe: "Disrupted service", interrompu: "Service suspended", traficIndispo: "Service status unavailable",
-        source: "Data: PRIM, Île-de-France Mobilités" },
+        source: "Demonstration · Data: PRIM, Île-de-France Mobilités" },
 };
 let textes = TEXTES_COMMUNS;
 export let langueAffichee = langue === "en" ? "en" : "fr";
@@ -59,8 +59,8 @@ export function demarrer(textesEcran, rendre) {
 
   const toutRendre = () => {
     document.documentElement.lang = langueAffichee;
-    $("mot-direction").textContent = t("direction");
-    $("direction").textContent = TERMINUS[sens];
+    if ($("mot-direction")) $("mot-direction").textContent = t("direction");   // l'écran 4 n'a pas de direction
+    if ($("direction")) $("direction").textContent = TERMINUS[sens];
     $("source").textContent = t("source");
     rendre();
   };
@@ -79,6 +79,7 @@ export function demarrer(textesEcran, rendre) {
 
   // Horloge de l'en-tête (« 10 : 52 »)
   const majHorloge = () => {
+    if (!$("horloge")) return;   // l'écran 4 n'a pas d'heure
     $("horloge").textContent = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }).replace(":", " : ");
   };
   majHorloge();

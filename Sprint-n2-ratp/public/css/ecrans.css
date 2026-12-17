@@ -1,42 +1,40 @@
 /* Écrans 3 (ligne) et 4 (station) — d'après les maquettes du designer UI.
    Les couleurs, l'en-tête et le pied de page viennent de quai.css (chargé avant ce fichier). */
 
-/* Fond clair pour ces deux écrans (le pied de page reste noir) */
+/* Fond blanc pour l'écran 3 ; l'en-tête et le pied de page sont ceux de quai.css */
 .ecran.ecran-clair { background: var(--clair); color: var(--texte-sombre); }
-.ecran-clair .pied { background: var(--noir); color: var(--blanc); }
-.ecran-clair .bandeau { color: var(--blanc); border-bottom: 1vmin solid var(--ligne-9); }   /* texte blanc ; filet jaune ligne 9 sous l'en-tête */
 
 /* ===================== Écran 3 : le plan de la ligne ===================== */
-.plan { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4vmin; padding: 4vmin 4vw; }
-.terminus-plan { display: flex; justify-content: space-between; font-size: 4.4vmin; font-weight: 700; }
+.plan { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 6vmin; padding: 4vmin 2vw; }
+/* Le terminus vers lequel va le train, en haut à droite (le train va toujours vers la droite) */
+.terminus-plan { align-self: flex-end; font-size: 4.6vmin; font-weight: 700; padding-right: 3vw; }
 
 /* Les 7 stations : une grille de 7 colonnes égales ; chaque station = un point + son nom */
 .stations { list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
-.arret { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 7vmin; }
+.arret { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
 
-/* Le trait de la ligne : chaque station dessine le morceau qui la relie à la station précédente (::before) */
-.arret + .arret::before {
-  content: ""; position: absolute; top: calc(7vmin + 1.6vmin); right: 50%; width: 100%; height: 1.4vmin;
-  background: #c9c9c9; transform: translateY(-50%);   /* gris : déjà passé, ou de l'autre côté */
+/* Le trait de la ligne : chaque station dessine le morceau qui la relie à la station de gauche (::before).
+   Gris : de l'autre côté ; couleur de la ligne 9 : stations encore à desservir. */
+.arret::before, .arret:last-child::after {
+  content: ""; position: absolute; top: 2vmin; height: 1.8vmin; transform: translateY(-50%);
+  background: #c8c8c8; border-radius: 1vmin;
 }
-.arret.trait-a-venir::before { background: var(--ligne-9); }   /* couleur de la ligne : stations encore à desservir */
+.arret::before { right: 50%; width: 100%; }
+.arret:first-child::before { width: 50%; }                              /* petit bout de ligne avant la 1re station */
+.arret:last-child::after { left: 50%; width: 50%; background: var(--ligne-9); }   /* et après la dernière */
+.arret.trait-a-venir::before { background: var(--ligne-9); }
+.arret.ici:last-child::after { display: none; }   /* station actuelle = terminus : pas de ligne après */
 
-/* Le point de chaque station */
+/* Le point de chaque station : rond blanc cerclé de gris */
 .point {
-  position: relative; z-index: 1; width: 3.2vmin; height: 3.2vmin; border-radius: 50%;
-  background: var(--blanc); border: 0.7vmin solid #c9c9c9;
+  position: relative; z-index: 1; width: 4vmin; height: 4vmin; border-radius: 50%;
+  background: var(--blanc); border: 0.9vmin solid #c8c8c8;
 }
-.arret.a-venir .point { border-color: var(--ligne-9); }
-.nom { margin-top: 2vmin; font-size: 3.6vmin; font-weight: 600; line-height: 1.15; padding: 0 0.5vw; overflow-wrap: anywhere; }
+.nom { margin-top: 3vmin; font-size: 4.2vmin; font-weight: 700; line-height: 1.15; padding: 0 0.5vw; overflow-wrap: anywhere; }
 
-/* La station actuelle : point plus gros, nom plus gros, étiquette « vous êtes ici » */
-.arret.ici .point { width: 5.2vmin; height: 5.2vmin; margin-top: -1vmin; border-width: 1vmin; border-color: var(--ligne-9); }
-.arret.ici .nom { font-size: 5vmin; font-weight: 700; }
-.etiquette-ici {
-  position: absolute; top: 0; left: 50%; transform: translateX(-50%); white-space: nowrap;
-  background: var(--bleu-nuit); color: var(--blanc); font-size: 2.4vmin; font-weight: 600;
-  padding: 0.6vmin 1.4vmin; border-radius: 0.8vmin;
-}
+/* La station actuelle : point plus gros cerclé de la couleur de la ligne, nom plus gros en bleu foncé */
+.arret.ici .point { width: 6vmin; height: 6vmin; margin-top: -1vmin; border-width: 1.1vmin; border-color: var(--ligne-9); }
+.arret.ici .nom { font-size: 5.6vmin; color: var(--bleu-nuit); margin-top: 2vmin; }
 
 /* Le message (plan indisponible, station inconnue) */
 .ecran-clair .message { color: var(--texte-sombre); background: rgba(0, 0, 0, 0.05); }
@@ -50,58 +48,55 @@
 .bande-trafic.perturbe { background: var(--orange); color: var(--blanc); }
 .bande-trafic.interrompu { background: var(--alerte); color: var(--blanc); }
 
-/* ===================== Écran 4 : la station ===================== */
-.corps-station { flex: 1; display: grid; grid-template-columns: 65% 35%; }
-.colonne-gauche { display: flex; flex-direction: column; gap: 4vmin; padding: 4vmin 3vw; }
-.colonne-droite { padding: 4vmin 3vw; border-left: 0.3vmin solid #d4d4cc; }
-.station-titre { font-size: 7vmin; font-weight: 700; line-height: 1.05; }
+/* ===================== Écran 4 : correspondances et sorties ===================== */
+.titre-ecran { font-size: 6.4vmin; font-weight: 700; color: var(--bleu-nuit); }
 
-.titre-bloc { display: flex; align-items: center; gap: 1.5vmin; font-size: 4.6vmin; font-weight: 700; margin-bottom: 2vmin; }
-.icone { width: 5vmin; height: 5vmin; flex: none; }
-.texte-bloc { font-size: 3.4vmin; color: var(--gris); list-style: none; }
+/* Deux colonnes : bleu foncé (correspondances) et bleu (sorties), proportions de la maquette finale */
+.corps-station { flex: 1; display: grid; grid-template-columns: 63% 37%; color: var(--blanc); }
+.colonne-gauche { background: #141d3d; padding: 4vmin 3vw; display: flex; flex-direction: column; gap: 3vmin; }
+.colonne-droite { background: #1f2d8a; padding: 4vmin 2.5vw; }
+.titre-bloc { font-size: 5.8vmin; font-weight: 700; margin-bottom: 1vmin; }
+.texte-bloc { font-size: 3.8vmin; list-style: none; }
 
-/* Les pastilles de correspondance : « M » + numéro dans un rond, « RER » + lettre dans un carré */
-.lignes { list-style: none; display: flex; flex-wrap: wrap; gap: 2vmin 3vmin; }
-.ligne-corresp { display: flex; align-items: center; gap: 0.8vmin; }
-.prefixe, .numero {
-  display: inline-flex; align-items: center; justify-content: center;
-  height: 6.4vmin; min-width: 6.4vmin; font-size: 3.8vmin; font-weight: 700;
+/* Une rangée par mode : le logo (M, RER, Bus…) puis les numéros des lignes */
+.lignes { display: flex; flex-direction: column; gap: 3.5vmin; }
+.rangee { display: flex; align-items: center; gap: 1.2vmin; }
+.numeros { display: flex; flex-wrap: wrap; gap: 1vmin 1.6vmin; align-items: center; max-width: 60vw; }
+.logo {
+  flex: none; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--blanc); color: #000; font-weight: 700; border: 0.5vmin solid #000;
 }
-.prefixe.metro, .prefixe.tram { border: 0.45vmin solid var(--texte-sombre); border-radius: 50%; }
-.prefixe.rer { border: 0.45vmin solid var(--texte-sombre); border-radius: 1vmin; font-size: 2.4vmin; padding: 0 0.6vmin; }
-.numero.rond { border-radius: 50%; }
-.numero.carre { border-radius: 1vmin; padding: 0 1vmin; }
+.logo-rond { width: 8.4vmin; height: 8.4vmin; border-radius: 50%; font-size: 5.6vmin; }               /* M */
+.logo-carre { min-width: 8.4vmin; height: 8.4vmin; border-radius: 1vmin; font-size: 3.6vmin; padding: 0 0.6vmin; }   /* RER, Bus */
+.numero { display: inline-flex; align-items: center; justify-content: center; font-weight: 700; }
+.numero.rond { width: 8.4vmin; height: 8.4vmin; border-radius: 50%; font-size: 5.6vmin; }
+.numero.carre { min-width: 8.4vmin; height: 8.4vmin; border-radius: 1vmin; font-size: 5.6vmin; padding: 0 1vmin; border: 0.5vmin solid #000; }
+.numero.pilule { min-width: 8.6vmin; height: 4.4vmin; border-radius: 0.9vmin; font-size: 3.6vmin; padding: 0 1vmin; }   /* bus */
 
-/* Services à proximité : bus et Vélib' */
-.proximite { display: flex; flex-direction: column; gap: 2vmin; }
-.service { display: flex; align-items: flex-start; gap: 2vmin; font-size: 3.4vmin; line-height: 1.3; }
-.service-nom { flex: none; min-width: 11vmin; font-weight: 700; }
-.service-detail { color: var(--gris); }
-.bus-liste { display: flex; flex-wrap: wrap; gap: 1vmin; }
-.bus { background: var(--bleu-nuit); color: var(--blanc); font-weight: 700; font-size: 2.8vmin; padding: 0.4vmin 1.2vmin; border-radius: 0.8vmin; }
-
-/* Les sorties, numérotées en jaune dans des carrés noirs, comme la signalétique du métro */
-.sorties { list-style: none; display: flex; flex-direction: column; gap: 2vmin; font-size: 3.6vmin; font-weight: 600; }
+/* Les sorties : numéro officiel dans un carré blanc, puis le nom */
+.sorties { list-style: none; display: flex; flex-direction: column; gap: 2.6vmin; font-size: 4.2vmin; font-weight: 700; }
 .sorties li { display: flex; align-items: center; gap: 1.6vmin; }
 .num-sortie {
   flex: none; display: inline-flex; align-items: center; justify-content: center;
-  width: 4.6vmin; height: 4.6vmin; border-radius: 0.6vmin; background: #000; color: var(--ligne-9); font-weight: 700;
+  width: 5.6vmin; height: 5.6vmin; border: 0.4vmin solid var(--blanc); font-size: 4.4vmin; font-weight: 700;
 }
 
 /* Écran plus haut que large : une seule colonne */
 @media (max-aspect-ratio: 1/1) {
   .corps-station { grid-template-columns: 1fr; }
-  .colonne-droite { border-left: 0; border-top: 0.3vmin solid #d4d4cc; }
+  .numeros { max-width: none; }
   .stations { grid-auto-flow: row; grid-auto-columns: auto; }   /* le plan passe à la verticale */
   .arret { flex-direction: row; gap: 3vmin; padding: 2vmin 0 2vmin 4vw; text-align: left; align-items: center; }
-  .arret + .arret::before { top: auto; bottom: 50%; right: auto; left: calc(4vw + 1.6vmin); width: 1.4vmin; height: 100%; transform: translateX(-50%); }
-  .nom { margin-top: 0; }
-  .etiquette-ici { position: static; transform: none; order: 3; }
+  .arret::before { top: auto; bottom: 50%; right: auto; left: calc(4vw + 2vmin); width: 1.8vmin; height: 100%; transform: translateX(-50%); }
+  .arret:first-child::before, .arret:last-child::after { display: none; }
+  .nom, .arret.ici .nom { margin-top: 0; }
+  .terminus-plan { align-self: flex-start; }
 }
 
 /* Texte agrandi et contraste renforcé (mêmes paramètres que les écrans quai) */
-body.grand .nom { font-size: 4.4vmin; }
-body.grand .arret.ici .nom { font-size: 6vmin; }
-body.grand .texte-bloc, body.grand .sorties, body.grand .service { font-size: 4.4vmin; }
+body.grand .nom { font-size: 5vmin; }
+body.grand .arret.ici .nom { font-size: 6.4vmin; }
+body.grand .texte-bloc, body.grand .sorties { font-size: 5vmin; }
 body.contraste .ecran-clair { --clair: #fff; }
-body.contraste .point, body.contraste .arret + .arret::before { border-color: #000; }
+body.contraste .colonne-gauche, body.contraste .colonne-droite { background: #000; }
+body.contraste .point { border-color: #000; }

@@ -27,7 +27,7 @@ const TERMINUS = { 1: "Pont de Sèvres", 2: "Mairie de Montreuil" };
 const TEXTES = {
   fr: {
     direction: "Direction",
-    rang: ["1er métro", "2e métro"],
+    rang: ["1er métro", "2ème métro"],
     min: "min",
     aQuai: "À quai",
     approche: "À l'approche",
@@ -36,18 +36,18 @@ const TEXTES = {
     jusqua: "Jusqu'à {d}",
     aucun: "Aucun train annoncé pour le moment dans cette direction.",
     terminus: "{s} est le terminus : les trains de cette direction terminent ici.",
-    infoTrafic: "Info trafic",
+    infoTrafic: "Infos pratiques",
     normal: "Trafic normal",
     information: "Trafic normal",
     perturbe: "Trafic perturbé",
     interrompu: "Trafic interrompu",
-    ligne9: "Métro ligne 9",
+    aucunePerturbation: "Aucune perturbation sur la ligne 9",
     traficIndispo: "Info trafic indisponible",
     consultez: "Consultez les annonces en station.",
     maj: "Passages mis à jour à {h}",
     dernieres: " Dernières informations reçues à {h}.",
     chargement: "Chargement des prochains passages…",
-    source: "Données : PRIM, Île-de-France Mobilités",
+    source: "Démonstration · Données : PRIM, Île-de-France Mobilités",
     erreurs: {
       cle_absente: "Service indisponible : configuration du serveur incomplète.",
       cle_refusee: "Service indisponible : accès aux données refusé.",
@@ -70,18 +70,18 @@ const TEXTES = {
     jusqua: "To {d}",
     aucun: "No train announced in this direction at the moment.",
     terminus: "{s} is the terminus: trains in this direction end here.",
-    infoTrafic: "Service status",
+    infoTrafic: "Travel information",
     normal: "Good service",
     information: "Good service",
     perturbe: "Disrupted service",
     interrompu: "Service suspended",
-    ligne9: "Metro line 9",
+    aucunePerturbation: "No disruption on line 9",
     traficIndispo: "Service status unavailable",
     consultez: "Please listen to station announcements.",
     maj: "Updated at {h}",
     dernieres: " Last update received at {h}.",
     chargement: "Loading next trains…",
-    source: "Data: PRIM, Île-de-France Mobilités",
+    source: "Demonstration · Data: PRIM, Île-de-France Mobilités",
     erreurs: {
       cle_absente: "Service unavailable: server configuration incomplete.",
       cle_refusee: "Service unavailable: data access denied.",
@@ -256,6 +256,14 @@ function annoncerAuxLecteurs(premier) {
 }
 
 // Le panneau info trafic (partie claire)
+// Les icônes du panneau (SVG dessinés à la main, pas d'image) : coche verte, triangle orange, croix rouge
+const ICONES = {
+  normal: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#1e9e57"/><path d="M6.5 12.5l3.6 3.6 7.4-7.6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  perturbe: `<svg viewBox="0 0 24 24"><path d="M12 2.5 22.5 21h-21z" fill="#f28c28" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 9v5.5" stroke="#111" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.4" fill="#111"/></svg>`,
+  interrompu: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#d6402b"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+};
+ICONES.information = ICONES.normal;
+
 function rendreTrafic() {
   const panneau = $("trafic");
   if (erreurTrafic || !traficDonnees) {
@@ -263,6 +271,7 @@ function rendreTrafic() {
     $("trafic-etat").textContent = erreurTrafic ? t("traficIndispo") : "…";
     $("trafic-detail").textContent = erreurTrafic ? t("consultez") : "";
     $("trafic-detail").lang = langueAffichee;
+    $("trafic-icone").innerHTML = "";
     return;
   }
   const etat = ["normal", "information", "perturbe", "interrompu"].includes(traficDonnees.etat) ? traficDonnees.etat : "normal";
@@ -273,8 +282,10 @@ function rendreTrafic() {
   let detail = premier ? premier.detail || premier.titre || "" : "";
   if (detail.length > 220) detail = detail.slice(0, 217).trimEnd() + "…";   // le panneau doit rester lisible à 5 m
 
-  $("trafic-detail").textContent = detail;   // vide quand il n'y a pas de message
-  $("trafic-detail").lang = "fr";             // texte de PRIM en français : les lecteurs d'écran le prononcent bien
+  // Pas de message : « Aucune perturbation sur la ligne 9 » (traduit), comme sur la maquette
+  $("trafic-detail").textContent = detail || t("aucunePerturbation");
+  $("trafic-detail").lang = detail ? "fr" : langueAffichee;   // le texte de PRIM est en français
+  $("trafic-icone").innerHTML = ICONES[etat];
 }
 
 // Les textes fixes de la page
@@ -282,7 +293,6 @@ function rendreTextes() {
   document.documentElement.lang = langueAffichee;   // pour les lecteurs d'écran et la prononciation
   $("titre-trafic").textContent = t("infoTrafic");
   $("mot-direction").textContent = t("direction");
-  $("pictos-trafic").setAttribute("aria-label", t("ligne9"));
   $("source").textContent = t("source");
 }
 

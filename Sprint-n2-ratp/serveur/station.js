@@ -1,5 +1,5 @@
-// serveur/station.js — les informations de la station pour l'écran 4 : correspondances, sorties, services à proximité.
-// Sources : jeux de données ouverts d'Île-de-France Mobilités et de Vélib' Métropole (pas besoin de clé).
+// serveur/station.js — les informations de la station pour l'écran 4 : correspondances (métro, RER, tram, bus) et sorties.
+// Sources : jeux de données ouverts d'Île-de-France Mobilités (pas besoin de clé).
 // Chaque partie est indépendante : si une source ne répond pas, l'autre s'affiche quand même.
 import { getStations, cle, LIGNE, ErreurApi } from "./prim.js";
 
@@ -30,7 +30,7 @@ function couleur(code) {
   return /^[0-9a-f]{6}$/i.test(c) ? `#${c}` : null;
 }
 
-// --- 1. Les lignes de l'arrêt : correspondances (métro, RER, train, tram), bus, et position de la station ---
+// --- 1. Les lignes de l'arrêt : correspondances (métro, RER, train, tram) et bus proches ---
 // « Arrêts et lignes associées » donne les lignes par nom d'arrêt (avec la position GPS) ;
 // « Référentiel des lignes » donne leurs couleurs.
 async function getLignesArret(nomStation) {
@@ -44,23 +44,40 @@ async function getLignesArret(nomStation) {
   }
 
   const parId = new Map();
-  const bus = new Set();
+  const bus = new Map();
   for (const l of lignes) {
     const mode = String(champ(l, "mode") || "").toLowerCase();
     const nom = String(champ(l, "shortname", "route_short_name") || "").trim();
     if (!mode || !nom || l.id === LIGNE.idIdfm) continue;   // pas la ligne 9 elle-même
-    if (mode.includes("bus")) { bus.add(nom); continue; }    // les bus vont dans « à proximité »
+    if (mode.includes("bus")) { bus.set(l.id, { id: l.id, nom }); continue; }
     if (!parId.has(l.id)) parId.set(l.id, { id: l.id, nom, mode });
   }
-  const liste = [...parId.values()];
 
-  // Les couleurs officielles des lignes (si le référentiel ne répond pas, on garde les lignes sans couleur)
-  if (liste.length > 0) {
+  // Les arrêts de bus autour de la station ont souvent un autre nom (« Nation - Trône », « Nation - Diderot »…) :
+  // on cherche donc les bus par position, à moins de 250 m de la station
+  if (position) {
     try {
-      const ids = liste.map((l) => `"${l.id.replace("IDFM:", "")}"`).join(",");
+      const proches = await chercher("arrets-lignes",
+        `within_distance(pointgeo, geom'POINT(${position.lon} ${position.lat})', 250m) and mode="Bus"`, 100);
+      for (const l of proches) {
+        const nom = String(champ(l, "shortname", "route_short_name") || "").trim();
+        if (nom && !bus.has(l.id)) bus.set(l.id, { id: l.id, nom });
+      }
+    } catch {
+      // on garde les bus trouvés par le nom de l'arrêt
+    }
+  }
+  const liste = [...parId.values()];
+  const listeBusObjets = [...bus.values()];
+
+  // Les couleurs officielles des lignes, bus compris (si le référentiel ne répond pas, on garde les lignes sans couleur)
+  const toutes = [...liste, ...listeBusObjets];
+  if (toutes.length > 0) {
+    try {
+      const ids = toutes.map((l) => `"${l.id.replace("IDFM:", "")}"`).join(",");
       const ref = await chercher("referentiel-des-lignes", `id_line in (${ids})`, 100);
       for (const r of ref) {
-        const ligne = liste.find((l) => l.id === `IDFM:${r.id_line}`);
+        const ligne = toutes.find((l) => l.id === `IDFM:${r.id_line}`);
         if (!ligne) continue;
         ligne.couleur = couleur(champ(r, "colourweb_hexa"));
         ligne.texte = couleur(champ(r, "textcolourweb_hexa"));
@@ -71,66 +88,23 @@ async function getLignesArret(nomStation) {
   }
 
   // Ordre d'affichage : métro, RER, train, tram ; puis par numéro
-    // Dans les données IDFM, le RER s'appelle « RapidTransit » (vérifié sur Nation : RER A)
+  // Dans les données IDFM, le RER s'appelle « RapidTransit » (vérifié sur Nation : RER A)
   const rangMode = (m) => (m.includes("metro") ? 0 : m.includes("rapidtransit") || m.includes("rer") ? 1 : m.includes("train") || m.includes("rail") ? 2 : 3);
   const NOMS_MODES = ["metro", "rer", "train", "tram"];
   const correspondances = liste
     .map((l) => ({ mode: NOMS_MODES[rangMode(l.mode)], nom: l.nom, couleur: l.couleur || null, texte: l.texte || null }))
     .sort((a, b) => NOMS_MODES.indexOf(a.mode) - NOMS_MODES.indexOf(b.mode) || a.nom.localeCompare(b.nom, "fr", { numeric: true }));
-  const listeBus = [...bus].sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
+  // Bus : d'abord les lignes de jour (numéros), puis les Noctilien (N…)
+  // Une même ligne peut avoir deux identifiants : on garde un seul bus par numéro, de préférence avec sa couleur
+  const parNom = new Map();
+  for (const b of listeBusObjets) {
+    const deja = parNom.get(b.nom);
+    if (!deja || (!deja.couleur && b.couleur)) parNom.set(b.nom, b);
+  }
+  const listeBus = [...parNom.values()]
+    .map((b) => ({ nom: b.nom, couleur: b.couleur || null, texte: b.texte || null }))
+    .sort((a, b) => (a.nom.startsWith("N") - b.nom.startsWith("N")) || a.nom.localeCompare(b.nom, "fr", { numeric: true }));
   return { correspondances, bus: listeBus, position };
-}
-
-// --- 3. Les Vélib' à proximité (données ouvertes en temps réel, format GBFS, sans clé) ---
-const VELIB = "https://velib-metropole-opendata.smovengo.cloud/opendata/Velib_Metropole";
-const RAYON = 400;   // mètres autour de la station
-let velibInfos = { quand: 0, stations: null };    // noms et positions : changent rarement (24 h)
-let velibEtat = { quand: 0, parId: null };        // vélos et places libres : changent tout le temps (60 s)
-
-// Distance en mètres entre deux points GPS (formule de haversine)
-function distance(a, b) {
-  const R = 6371000, rad = (x) => (x * Math.PI) / 180;
-  const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(h));
-}
-
-async function lireVelib(fichier) {
-  const reponse = await fetch(`${VELIB}/${fichier}`, { signal: AbortSignal.timeout(8000) });
-  if (!reponse.ok) throw new Error(`velib ${reponse.status}`);
-  const d = await reponse.json();
-  return Array.isArray(d?.data?.stations) ? d.data.stations : [];
-}
-
-async function getVelib(position) {
-  if (!position) return null;
-  const maintenant = Date.now();
-  if (!velibInfos.stations || maintenant - velibInfos.quand > DUREE_CACHE) {
-    velibInfos = { quand: maintenant, stations: await lireVelib("station_information.json") };
-  }
-  if (!velibEtat.parId || maintenant - velibEtat.quand > 60 * 1000) {
-    const etats = await lireVelib("station_status.json");
-    velibEtat = { quand: maintenant, parId: new Map(etats.map((e) => [String(e.station_id), e])) };
-  }
-  return velibInfos.stations
-    .map((s) => ({ s, m: distance(position, { lat: Number(s.lat), lon: Number(s.lon) }) }))
-    .filter(({ m }) => Number.isFinite(m) && m <= RAYON)
-    .sort((a, b) => a.m - b.m)
-    .slice(0, 3)
-    .map(({ s, m }) => {
-      const e = velibEtat.parId.get(String(s.station_id)) || {};
-      // Vélos électriques / mécaniques : GBFS les donne dans num_bikes_available_types
-      const types = Array.isArray(e.num_bikes_available_types) ? e.num_bikes_available_types : [];
-      const electriques = types.reduce((total, t) => total + (Number(t.ebike) || 0), 0);
-      return {
-        nom: String(s.name || "Vélib'"),
-        distance: Math.round(m / 10) * 10,                 // arrondi à 10 m
-        velos: Number(e.num_bikes_available) || 0,
-        electriques,
-        places: Number(e.num_docks_available) || 0,
-        ouverte: e.is_renting !== 0 && e.is_renting !== false,
-      };
-    });
 }
 
 // --- 2. Les sorties : référentiel des arrêts IDFM ---
@@ -146,8 +120,13 @@ async function getSorties(station) {
   if (acces.length === 0) return [];
 
   const details = await chercher("acces", `accid in (${acces.map((a) => `"${a}"`).join(",")})`, 100);
-  const noms = [...new Set(details.map((d) => champ(d, "accname", "acc_name")).filter(Boolean))];
-  return noms.sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
+  // accshortname = le numéro officiel de la sortie (1, 2, 3… comme sur les panneaux) ; accisexit = c'est bien une sortie
+  const sorties = details
+    .filter((d) => String(champ(d, "accisexit")) !== "false")
+    .map((d) => ({ numero: Number(champ(d, "accshortname")) || null, nom: String(champ(d, "accname", "acc_name") || "").trim() }))
+    .filter((d) => d.nom);
+  const uniques = [...new Map(sorties.map((d) => [`${d.numero}-${d.nom}`, d])).values()];
+  return uniques.sort((a, b) => (a.numero ?? 99) - (b.numero ?? 99) || a.nom.localeCompare(b.nom, "fr"));
 }
 
 // --- Ce que renvoie /api/station ---
@@ -169,16 +148,12 @@ export async function getStation(nomDemande) {
     if (lignes !== null && sorties !== null) cache.set(station.cle, fixe);
   }
 
-  // Les Vélib' changent tout le temps : recalculés à chaque appel (leur état est gardé 60 s)
-  const erreurs = [...fixe.erreurs];
-  const velib = await getVelib(fixe.lignes?.position).catch((e) => { erreurs.push(`velib : ${e.message}`); return null; });
-
   return {
     station: station.nom,
     correspondances: fixe.lignes ? fixe.lignes.correspondances : null,
+    bus: fixe.lignes ? fixe.lignes.bus : null,
     sorties: fixe.sorties,
-    proximite: { bus: fixe.lignes ? fixe.lignes.bus : null, velib },
     misAJour: new Date().toISOString(),
-    erreurs,   // vide si tout va bien
+    erreurs: fixe.erreurs,   // vide si tout va bien
   };
 }

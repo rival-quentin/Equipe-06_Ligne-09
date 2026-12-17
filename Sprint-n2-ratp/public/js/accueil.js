@@ -18,7 +18,7 @@ function adresse(ecran) {
   const p = new URLSearchParams(ecran.reglages);
   p.set("station", station);
   p.set("kiosque", "1");
-  p.set("v", "22");   // numéro de version : oblige le navigateur à recharger l'écran au lieu d'une vieille copie
+  p.set("v", "23");   // numéro de version : oblige le navigateur à recharger l'écran au lieu d'une vieille copie
   return `${ecran.page}?${p}`;
 }
 
