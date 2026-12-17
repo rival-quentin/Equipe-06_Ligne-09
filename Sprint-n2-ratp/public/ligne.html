@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Écran 3 · Plan de la ligne 9</title>
+  <!-- Police libre proche de Parisine (la police RATP n'est pas libre) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- quai.css : couleurs, en-tête et pied de page communs ; ecrans.css : les écrans 3 et 4 -->
+  <link rel="stylesheet" href="css/quai.css?v=20">
+  <link rel="stylesheet" href="css/ecrans.css?v=20">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <!-- Écran 3 : le plan de la ligne autour de la station, et l'info trafic.
+       Paramètres d'URL : ?station=Nation&sens=2  (1 = vers Pont de Sèvres, 2 = vers Mairie de Montreuil) -->
+  <main class="ecran ecran-clair" aria-labelledby="direction">
+
+    <!-- Même en-tête que les écrans quai -->
+    <header class="bandeau">
+      <span class="pictos" role="img" aria-label="Métro ligne 9">
+        <span class="picto-metro" aria-hidden="true">M</span>
+        <span class="picto-ligne" aria-hidden="true">9</span>
+      </span>
+      <h1>
+        <span class="petit" id="mot-direction">Direction</span>
+        <span class="terminus"><span id="direction">…</span></span>
+      </h1>
+      <time class="horloge" id="horloge">--:--</time>
+    </header>
+
+    <section class="plan" aria-labelledby="titre-plan">
+      <h2 class="lecteur-seul" id="titre-plan">Plan de la ligne</h2>
+      <!-- Les deux terminus, aux extrémités -->
+      <div class="terminus-plan">
+        <span>← <span id="terminus-gauche">Pont de Sèvres</span></span>
+        <span><span id="terminus-droite">Mairie de Montreuil</span> →</span>
+      </div>
+      <!-- Les stations autour de la station actuelle, créées par js/ligne.js -->
+      <ol class="stations" id="stations"></ol>
+      <p class="message" id="message" role="status" hidden></p>
+    </section>
+
+    <!-- Bande d'info trafic (données PRIM) -->
+    <p class="bande-trafic" id="bande-trafic" role="status">
+      <strong id="bande-titre">Info trafic</strong> · <span id="bande-etat">…</span>
+    </p>
+
+    <footer class="pied">
+      <span lang="fr">Projet étudiant HETIC, non affilié à la RATP ni à Île-de-France Mobilités</span>
+      <span id="source">Données : PRIM, Île-de-France Mobilités</span>
+    </footer>
+  </main>
+
+  <script src="js/ligne.js?v=20" type="module"></script>
+</body>
+</html>

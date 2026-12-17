@@ -1,0 +1,151 @@
+/* Écran quai · ligne 9 — d'après la maquette Figma du designer UI
+   (« V0 / Signalétique terrain / 01 Quai » et « 02 Quai »).
+   Toutes les couleurs et la police sont ici : on les ajuste avec la pipette Figma. */
+:root {
+  --bleu-nuit: #121e3e;      /* en-tête (valeur lue sur la maquette du designer UI) */
+  --noir: #000000;     /* zone des passages et pied de page (noir, demandé par l'équipe) */
+  --clair: #f8f8f2;          /* panneau info trafic (valeur lue dans Figma : F8F8F2) */
+  --jaune: #f2c200;          /* chiffres des minutes et filet sous le bandeau */
+  --ligne-9: #d5c900;        /* pastille de la ligne 9 (valeur lue sur la maquette) */
+  --ligne-9-texte: #000000;
+  --blanc: #ffffff;
+  --texte-sombre: #000000;
+  --gris: #5c6378;
+  --alerte: #d6402b;         /* trafic interrompu, train supprimé */
+  --orange: #e07b00;         /* trafic perturbé */
+  --police: "Parisine", "Fira Sans", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #000; color: var(--blanc); font-family: var(--police);
+  min-height: 100vh; display: flex; flex-direction: column;
+}
+
+/* L'écran occupe toute la place ; les tailles en vmin suivent le plus petit côté de l'écran */
+.ecran { flex: 1; display: flex; flex-direction: column; background: var(--noir); }
+
+/* --- Bandeau vert --- */
+.bandeau {
+  display: flex; align-items: center; gap: 2vmin;
+  background: var(--bleu-nuit); padding: 2.5vmin 3vw;
+}
+.pictos { display: flex; gap: 1vmin; }
+.picto-metro, .picto-ligne {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 7.5vmin; height: 7.5vmin; border-radius: 50%;
+  font-size: 4.9vmin; font-weight: 700;
+}
+.picto-metro { color: var(--blanc); border: 0.5vmin solid var(--blanc); }   /* M blanc dans un cercle, comme la maquette */
+.picto-ligne { background: var(--ligne-9); color: var(--ligne-9-texte); }
+h1 { flex: 1; font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; padding-left: 2vmin; }
+.petit { display: block; font-size: 3.4vmin; font-weight: 400; color: #c7cde0; }   /* « Direction » */
+.terminus { display: block; font-size: 6.4vmin; }
+.horloge { font-size: 6.4vmin; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* --- Corps : passages (bleu, 2/3) + info trafic (clair, 1/3) --- */
+.corps { flex: 1; display: grid; grid-template-columns: 70% 30%; }   /* info trafic : 30 % de la largeur (1/3 moins 10 %) */
+
+.zone-passages { display: flex; flex-direction: column; padding: 3vmin 3vw; gap: 3vmin; }
+.station { font-size: 9vmin; font-weight: 700; line-height: 1.05; overflow-wrap: anywhere; }   /* la station, en gros en haut de la partie noire */
+.station.long { font-size: 7vmin; }   /* nom long (ex. Chaussée d'Antin - La Fayette) : un peu plus petit */
+
+.passages { list-style: none; flex: 1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; }   /* align-items : les trains sont centrés en hauteur */
+.passage { display: flex; flex-direction: column; gap: 1vmin; padding: 0 2vw; }
+.passage + .passage { border-left: 0.3vmin solid rgba(255, 255, 255, 0.35); }   /* filet entre 1er et 2e métro */
+.passage:first-child { padding-left: 0; }
+.rang { font-size: 5.7vmin; font-weight: 600; }
+.temps { color: var(--jaune); font-size: 29.7vmin; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.temps small { font-size: 8.25vmin; margin-left: 0.5vw; }
+.temps.texte { font-size: 11.55vmin; padding-top: 4vmin; white-space: normal; }   /* « À quai », « À l'approche » */
+.passage.supprime .temps { color: var(--alerte); }
+.dest-diff, .etiquette { font-size: 4.4vmin; }
+.etiquette { color: var(--jaune); font-weight: 600; }
+
+.message { font-size: 4.95vmin; padding: 2vmin 2vw; border-left: 0.8vmin solid var(--jaune); background: rgba(255, 255, 255, 0.08); }
+
+/* --- Panneau info trafic --- */
+.trafic {
+  background: var(--clair); color: var(--texte-sombre);
+  border-top: 1.2vmin solid var(--jaune);            /* filet jaune de la maquette */
+  /* haut : 3vmin comme la partie bleue, moins l'épaisseur du filet jaune, pour que « INFO TRAFIC » soit à la hauteur de la station */
+  padding: calc(3vmin - 1.2vmin) 2.5vw 3vmin; display: flex; flex-direction: column; gap: 2vmin;
+}
+.trafic h2 { font-size: 4.84vmin; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+.trafic-etat { font-size: 6.16vmin; font-weight: 700; }
+.trafic-detail { font-size: 4.29vmin; color: var(--gris); line-height: 1.3; flex: 1; overflow: hidden; }   /* flex: 1 prend la place libre : « Passages mis à jour » reste en bas */
+.maj { font-size: 2.8vmin; color: #9aa0b4; }   /* « Passages mis à jour à… », en bas de la partie noire */
+/* Pictos M et 9 dans le panneau info trafic (quand il n'y a pas de message) : M foncé, car le fond est clair */
+.pictos-trafic .picto-metro { color: var(--bleu-nuit); border-color: var(--bleu-nuit); }
+.trafic.perturbe .trafic-etat { color: var(--orange); }
+.trafic.interrompu .trafic-etat { color: var(--alerte); }
+
+/* --- Pied de page --- */
+.pied {
+  display: flex; justify-content: space-between; gap: 2vw;
+  padding: 1.2vmin 3vw; font-size: max(12px, 2.3vmin); font-weight: 600;
+  border-top: 0.2vmin solid rgba(255, 255, 255, 0.2);
+}
+
+/* --- Réglages : petit bandeau en haut, caché en mode kiosque --- */
+.reglages {
+  display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: flex-end;
+  background: #f2f2f2; color: #111; padding: 6px 16px; font-size: 13px; font-family: Arial, sans-serif;
+}
+.reglages label { display: flex; flex-direction: column; gap: 2px; }
+.reglages select { font-size: 14px; padding: 4px; max-width: 100%; }
+body.kiosque .reglages { display: none; }
+
+/* --- Adaptation aux différents écrans --- */
+/* Écran plus haut que large (totem, téléphone tenu droit) : l'info trafic passe sous les passages.
+   On regarde la forme de l'écran et pas sa largeur : une petite iframe 16:9 garde la disposition de la maquette. */
+@media (max-aspect-ratio: 1/1) {
+  .bandeau { flex-wrap: wrap; }
+  .corps { grid-template-columns: 1fr; grid-template-rows: auto auto; }
+  .temps { font-size: 18vmin; }
+  .pied { flex-direction: column; gap: 0.5vmin; }
+}
+/* Très grand écran large (21:9) : les chiffres ne grossissent pas plus */
+@media (min-aspect-ratio: 21/9) {
+  .zone-passages, .trafic { padding-inline: 4vw; }
+}
+
+.reglages .case { flex-direction: row; align-items: center; gap: 6px; padding-bottom: 6px; }
+
+/* Texte réservé aux lecteurs d'écran (invisible à l'œil) */
+.lecteur-seul { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ===== Bonus accessibilité ===== */
+
+/* Texte agrandi (&grand=1) : tous les petits textes grossissent, les minutes restent énormes */
+body.grand .terminus { font-size: 7.6vmin; }
+body.grand .petit { font-size: 4vmin; }
+body.grand .station { font-size: 10.5vmin; }
+body.grand .station.long { font-size: 8vmin; }
+body.grand .rang { font-size: 6.6vmin; }
+body.grand .temps.texte { font-size: 12vmin; }
+body.grand .dest-diff, body.grand .etiquette { font-size: 5vmin; }
+body.grand .message { font-size: 5.6vmin; }
+body.grand .trafic h2 { font-size: 5.4vmin; }
+body.grand .trafic-etat { font-size: 7vmin; }
+body.grand .trafic-detail { font-size: 5vmin; }
+body.grand .maj { font-size: 3.4vmin; }
+body.grand .pied { font-size: max(14px, 2.9vmin); }
+
+/* Contraste renforcé (&contraste=1, ou automatique si l'ordinateur le demande) :
+   fond noir, texte blanc pur, jaune vif, plus aucun gris */
+body.contraste {
+  --bleu-nuit: #000; --noir: #000; --clair: #fff; --jaune: #ffe000;
+  --texte-sombre: #000; --gris: #000; --orange: #b34700; --alerte: #c00000;
+}
+body.contraste .bandeau { border-bottom: 0.5vmin solid #fff; }
+body.contraste .passage + .passage { border-left-color: #fff; }
+body.contraste .message { background: #000; border: 0.4vmin solid #fff; border-left-width: 1vmin; }
+body.contraste .passage.supprime .temps { color: #ff6b6b; }   /* sur fond noir, le rouge doit être plus clair */
+@media (prefers-contrast: more) {
+  body {
+    --bleu-nuit: #000; --noir: #000; --clair: #fff; --jaune: #ffe000;
+    --texte-sombre: #000; --gris: #000; --orange: #b34700; --alerte: #c00000;
+  }
+  .passage + .passage { border-left-color: #fff; }
+}

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ligne 9 · Les 4 écrans de la station</title>
+  <link rel="stylesheet" href="css/accueil.css?v=13">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <!-- Page d'accueil : les 4 écrans affichés ensemble grâce à des iframes.
+       Une iframe affiche une autre page à l'intérieur de celle-ci.
+       Un seul sélecteur change la station des 4 écrans en même temps (bonus « Synchro »). -->
+  <!-- En-tête d'après la maquette du designer UI (fond bleu nuit, pictos M et 9, station en grand, heure).
+       Pas de logo RATP : c'est une marque déposée, et le projet n'est pas affilié à la RATP. -->
+  <header class="entete">
+    <span class="pictos" role="img" aria-label="Métro ligne 9">
+      <span class="picto-metro" aria-hidden="true">M</span>
+      <span class="picto-ligne" aria-hidden="true">9</span>
+    </span>
+    <span class="separateur" aria-hidden="true"></span>
+    <h1 class="titre">
+      <span class="petit">Les 4 écrans · Équipe 6</span>
+      <span class="gros">Ligne 9</span>
+    </h1>
+    <!-- Le sélecteur ressemble au nom de la station en grand ; il change les 4 écrans d'un coup -->
+    <label class="station">
+      <span class="petit">Station</span>
+      <select id="choix-station"></select>
+    </label>
+    <time class="horloge" id="horloge">--:--</time>
+  </header>
+
+  <main class="grille" id="grille">
+    <!-- Les 4 iframes sont créées par js/accueil.js -->
+  </main>
+
+  <footer class="pied">Projet étudiant HETIC, non affilié à la RATP ni à Île-de-France Mobilités</footer>
+
+  <script src="js/accueil.js?v=10" type="module"></script>
+</body>
+</html>

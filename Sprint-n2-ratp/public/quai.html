@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Écran quai · Ligne 9</title>
+  <!-- Police libre proche de Parisine (la police RATP n'est pas libre) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/quai.css?v=20">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <!-- Réglages (cachés en mode kiosque : ajouter &kiosque=1 à l'adresse).
+       Autres paramètres : &langue=alterne|fr|en  &grand=1 (texte agrandi)  &contraste=1 (contraste renforcé) -->
+  <div class="reglages" id="reglages" lang="fr" role="group" aria-label="Réglages de l'écran">
+    <label>Station
+      <select id="choix-station"></select>
+    </label>
+    <label>Sens
+      <select id="choix-sens">
+        <option value="1">Écran 1 · vers Pont de Sèvres</option>
+        <option value="2">Écran 2 · vers Mairie de Montreuil</option>
+      </select>
+    </label>
+    <label>Langue
+      <select id="choix-langue">
+        <option value="alterne">Français / English en alternance</option>
+        <option value="fr">Français</option>
+        <option value="en">English</option>
+      </select>
+    </label>
+    <label class="case"><input type="checkbox" id="choix-grand"> Texte agrandi</label>
+    <label class="case"><input type="checkbox" id="choix-contraste"> Contraste renforcé</label>
+  </div>
+
+  <!-- Écran de quai, d'après la maquette Figma « V0 / Signalétique terrain / 01 et 02 Quai ».
+       Paramètres d'URL : ?station=Nation&sens=1  (1 = vers Pont de Sèvres, 2 = vers Mairie de Montreuil) -->
+  <main class="ecran" aria-labelledby="direction">
+
+    <!-- Bandeau vert : métro, ligne, direction, heure -->
+    <!-- En-tête d'après la maquette du designer UI : pictos, direction, heure.
+         Pas de logo RATP : c'est une marque déposée, et le projet n'est pas affilié à la RATP. -->
+    <header class="bandeau">
+      <span class="pictos" role="img" aria-label="Métro ligne 9">
+        <span class="picto-metro" aria-hidden="true">M</span>
+        <span class="picto-ligne" aria-hidden="true">9</span>
+      </span>
+      <h1>
+        <span class="petit" id="mot-direction">Direction</span>
+        <span class="terminus"><span id="direction">…</span></span>
+      </h1>
+      <time class="horloge" id="horloge">--:--</time>
+    </header>
+
+    <div class="corps">
+      <!-- Partie noire : la station en gros et les 2 prochains métros -->
+      <section class="zone-passages" aria-label="Prochains passages">
+        <p class="station" id="station">…</p>
+        <ol class="passages" id="passages"></ol>
+        <!-- Zone invisible lue par les lecteurs d'écran quand le temps du 1er train change -->
+        <p class="lecteur-seul" id="lecteur" lang="fr" aria-live="polite"></p>
+        <p class="message" id="message" role="status" hidden></p>
+        <p class="maj" id="maj"></p>
+      </section>
+
+      <!-- Partie claire : info trafic de la ligne -->
+      <aside class="trafic" id="trafic" aria-labelledby="titre-trafic">
+        <!-- Pictos de la ligne, en haut du panneau -->
+        <span class="pictos pictos-trafic" role="img" aria-label="Métro ligne 9" id="pictos-trafic">
+          <span class="picto-metro" aria-hidden="true">M</span>
+          <span class="picto-ligne" aria-hidden="true">9</span>
+        </span>
+        <h2 id="titre-trafic">Info trafic</h2>
+        <p class="trafic-etat" id="trafic-etat">…</p>
+        <p class="trafic-detail" id="trafic-detail"></p>
+      </aside>
+    </div>
+
+    <footer class="pied">
+      <!-- La mention obligatoire reste en français (lang="fr" : bien prononcée par les lecteurs d'écran) -->
+      <span lang="fr">Projet étudiant HETIC, non affilié à la RATP ni à Île-de-France Mobilités</span>
+      <span id="source">Données : PRIM, Île-de-France Mobilités</span>
+    </footer>
+  </main>
+
+  <script src="js/quai.js?v=20" type="module"></script>
+</body>
+</html>

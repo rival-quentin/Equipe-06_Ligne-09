@@ -1,0 +1,75 @@
+/* Page d'accueil : les 4 écrans en grille 2 × 2.
+   DA d'après l'en-tête du designer UI : fond bleu nuit, pictos M et 9, station en grand, heure à droite. */
+:root {
+  --bleu-nuit: #121e3e;      /* fond de l'en-tête et de la page (valeur lue sur la maquette) */
+  --blanc-casse: #ecebe4;    /* fond de la page : blanc cassé un peu plus soutenu que le panneau info trafic (#f8f8f2) */
+  --gris-cadre: #8a93ad;     /* bordure des cadres vides */
+  --ligne-9: #d5c900;        /* pastille de la ligne 9 (valeur lue sur la maquette) */
+  --blanc: #ffffff;
+  --gris-clair: #b8c0d9;
+  --police: "Parisine", "Fira Sans", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--police); background: var(--blanc-casse); color: var(--bleu-nuit);
+  min-height: 100vh; display: flex; flex-direction: column;
+}
+
+/* --- En-tête --- */
+.entete {
+  display: flex; align-items: center; gap: 28px; flex-wrap: wrap;
+  padding: 16px 32px; background: var(--bleu-nuit); color: var(--blanc);   /* l'en-tête reste bleu nuit */
+}
+.pictos { display: flex; gap: 14px; }
+.picto-metro, .picto-ligne {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 64px; height: 64px; border-radius: 50%; font-size: 40px; font-weight: 700;
+}
+.picto-metro { border: 4px solid var(--blanc); color: var(--blanc); }    /* M blanc dans un cercle, comme la maquette */
+.picto-ligne { background: var(--ligne-9); color: #000; }
+.separateur { width: 2px; height: 64px; background: rgba(255, 255, 255, 0.6); }
+
+.petit { display: block; font-size: 18px; font-weight: 400; color: var(--gris-clair); }
+.titre { flex: 1; font-weight: 700; }
+.titre .gros { display: block; font-size: 34px; }
+
+/* Le sélecteur de station, habillé comme un grand titre */
+.station { display: flex; flex-direction: column; align-items: flex-start; }   /* le sélecteur garde la largeur de son texte */
+.station select {
+  font-family: var(--police); font-size: 34px; font-weight: 700; color: var(--blanc);
+  background: transparent; border: 0; border-bottom: 2px dashed rgba(255, 255, 255, 0.5);
+  padding: 0 4px; cursor: pointer; max-width: 100%;
+}
+.station select option { color: #000; }          /* la liste déroulante reste lisible */
+.station select:focus-visible { outline: 3px solid var(--ligne-9); outline-offset: 4px; }   /* visible au clavier */
+.horloge { font-size: 40px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* --- La grille : 2 colonnes, chaque écran garde le format 16:9 des écrans de quai --- */
+.grille { flex: 1; display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; padding: 24px 32px; }
+.bloc { display: flex; flex-direction: column; gap: 8px; }
+.bloc h2 { font-size: 16px; font-weight: 600; color: var(--bleu-nuit); }
+.bloc iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000; border-radius: 6px; }
+.bloc a { font-size: 14px; color: var(--bleu-nuit); align-self: flex-end; }
+.bloc a:focus-visible { outline: 3px solid var(--bleu-nuit); outline-offset: 3px; }
+.vide {
+  aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; text-align: center;
+  border: 2px dashed var(--gris-cadre); border-radius: 6px; background: transparent;
+  color: #4a5370; padding: 16px;
+}
+
+.pied {
+  font-size: 13px; font-weight: 600; padding: 10px 32px;
+  background: var(--bleu-nuit); color: var(--blanc);   /* le pied de page reste bleu nuit, comme l'en-tête */
+}
+
+/* Écran étroit : un écran par ligne, en-tête plus compact */
+@media (max-width: 900px) {
+  .grille { grid-template-columns: 1fr; padding: 16px; }
+  .entete { gap: 16px; padding: 12px 16px; }
+  .separateur { display: none; }
+  .picto-metro, .picto-ligne { width: 44px; height: 44px; font-size: 26px; }
+  .titre .gros { font-size: 20px; }
+  .station select { font-size: 24px; }
+  .horloge { font-size: 28px; }
+}
