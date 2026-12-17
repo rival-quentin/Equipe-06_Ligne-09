@@ -80,12 +80,12 @@
 .bus-liste { display: flex; flex-wrap: wrap; gap: 1vmin; }
 .bus { background: var(--bleu-nuit); color: var(--blanc); font-weight: 700; font-size: 2.8vmin; padding: 0.4vmin 1.2vmin; border-radius: 0.8vmin; }
 
-/* Les sorties, numérotées dans des carrés jaunes, comme la signalétique du métro */
+/* Les sorties, numérotées en jaune dans des carrés noirs, comme la signalétique du métro */
 .sorties { list-style: none; display: flex; flex-direction: column; gap: 2vmin; font-size: 3.6vmin; font-weight: 600; }
 .sorties li { display: flex; align-items: center; gap: 1.6vmin; }
 .num-sortie {
   flex: none; display: inline-flex; align-items: center; justify-content: center;
-  width: 4.6vmin; height: 4.6vmin; border-radius: 0.6vmin; background: var(--ligne-9); color: #000; font-weight: 700;
+  width: 4.6vmin; height: 4.6vmin; border-radius: 0.6vmin; background: #000; color: var(--ligne-9); font-weight: 700;
 }
 
 /* Écran plus haut que large : une seule colonne */
